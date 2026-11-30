@@ -1,8 +1,8 @@
 name: GitHub-Profile-3D-Contrib
 
 on:
-  schedule: # 03:00 WIB == 20:00 UTC
-    - cron: "0 20 * * *"
+  schedule: # every 4 hours: 03/07/11/15/19/23 WIB
+    - cron: "0 */4 * * *"
   workflow_dispatch:
 
 permissions:
