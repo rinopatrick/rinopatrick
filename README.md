@@ -14,8 +14,8 @@ AI engineer with a nuclear engineering background (Universitas Gadjah Mada). Ope
 |---|---|
 | [**Borelia**](https://github.com/rinopatrick/borelia) | Open-source well-log viewer: LAS 2.0 parser, crossplot, correlation, QC. FastAPI + Canvas. |
 | [**RadMetric**](https://radmetric.com) | Co-built photon shielding calculator: HVL/TVL, transmission, air kerma. Live. |
+| [**Tempel**](https://github.com/rinopatrick/tempel) | Zero-knowledge burn-after-read secret sharing. AES-256-GCM in the browser; the server never sees plaintext. |
 | [**FloodLens Jakarta**](https://github.com/rinopatrick/floodlens-jakarta) | Flood road-closure and healthcare-access simulator for Central Jakarta. |
-| [**Pangan Nowcast**](https://github.com/rinopatrick/pangan-nowcast) | Indonesian food-price pipeline built on daily PIHPS data. |
 
 #### Highlights
 
