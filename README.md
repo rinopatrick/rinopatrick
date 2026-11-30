@@ -44,10 +44,6 @@ AI engineer with a nuclear engineering background (Universitas Gadjah Mada). Ope
     <img height="165" src="https://github-readme-stats.vercel.app/api?username=rinopatrick&show_icons=true&hide_border=true" alt="Patrick's GitHub stats" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=rinopatrick&layout=compact&hide_border=true&theme=github_dark" />
-    <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=rinopatrick&layout=compact&hide_border=true" alt="Top languages" />
-  </picture>
-  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=rinopatrick&hide_border=true&theme=dark" />
     <img src="https://streak-stats.demolab.com?user=rinopatrick&hide_border=true" alt="GitHub streak" />
   </picture>
