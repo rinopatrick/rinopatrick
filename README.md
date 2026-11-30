@@ -35,6 +35,11 @@ AI engineer with a nuclear engineering background (Universitas Gadjah Mada). Ope
 
 <div align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-night-rainbow.svg" />
+    <img width="100%" src="./profile-3d-contrib/profile-south-season-animate.svg" alt="3D contribution graph — taller blocks mean more contributions that day" />
+  </picture>
+
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=rinopatrick&show_icons=true&hide_border=true&theme=github_dark" />
     <img height="165" src="https://github-readme-stats.vercel.app/api?username=rinopatrick&show_icons=true&hide_border=true" alt="Patrick's GitHub stats" />
   </picture>
