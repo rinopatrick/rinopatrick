@@ -18,6 +18,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
+      - name: Strip radar chart from generated SVGs
+        run: python3 scripts/strip-radar.py
       - name: Commit & Push
         run: |
           git config user.name github-actions
