@@ -1,33 +1,54 @@
-name: GitHub-Profile-3D-Contrib
+name: GitHub-Profile-Stats
 
 on:
-  schedule: # every 4 hours: 03/07/11/15/19/23 WIB
-    - cron: "0 */4 * * *"
+  schedule: # every 30 minutes at :11/:41 UTC, away from congested top-of-hour schedules
+    - cron: "11,41 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: profile-stats-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: generate-github-profile-3d-contrib
+    name: generate-github-profile-stats
     steps:
       - uses: actions/checkout@v5
+
+      - name: Generate streak stats (light)
+        uses: DenverCoder1/github-readme-streak-stats@v1.8.2
+        with:
+          options: user=${{ github.repository_owner }}&hide_border=true
+          path: profile/streak-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate streak stats (dark)
+        uses: DenverCoder1/github-readme-streak-stats@v1.8.2
+        with:
+          options: user=${{ github.repository_owner }}&hide_border=true&theme=dark
+          path: profile/streak-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: yoshi389111/github-profile-3d-contrib@latest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
+
       - name: Post-process SVGs (strip radar, sync cumulative count)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
         run: python3 scripts/postprocess-svgs.py
+
       - name: Commit & Push
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add -A .
-          if git commit -m "chore: regenerate 3d contribution profile"; then
+          if git commit -m "chore: regenerate profile stats"; then
             git push
           fi

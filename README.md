@@ -40,8 +40,8 @@ AI engineer with a nuclear engineering background (Universitas Gadjah Mada). Ope
   </picture>
 
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=rinopatrick&hide_border=true&theme=dark" />
-    <img src="https://streak-stats.demolab.com?user=rinopatrick&hide_border=true" alt="GitHub streak" />
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/streak-dark.svg" />
+    <img src="./profile/streak-light.svg" alt="GitHub streak" />
   </picture>
 </div>
 

@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Post-process generated 3D contrib SVGs.
+"""Post-process generated profile SVGs.
 
 1. Strip the radar/contribution-mix chart (Commit/Issue/PullReq/Review/Repo):
-   baked into every variant as a top-level <g> whose descendants carry
+   baked into every 3D variant as a top-level <g> whose descendants carry
    class="axis".
-2. Rewrite the contribution count from the rolling-365-day figure the action
-   bakes in to the cumulative total since the account's first contribution,
-   matching what streak-stats cards display. Queried fresh per run so both
-   numbers track the same metric.
+2. Query one canonical cumulative contribution total for this run and write it
+   into both the 3D contribution SVGs and the generated streak cards. The
+   visuals are still snapshots, but every card in the same run displays the
+   same total instead of querying at slightly different times.
 
-Fail-safe: files that don't parse are left untouched, and a failed GraphQL
-query only skips the count patch, never the radar strip.
+Fail-safe: files that don't parse are left untouched. If GraphQL fails, the
+script falls back to the total already present in the generated streak card;
+if both fail, the radar strip still runs.
 """
 import glob
 import json
 import os
+import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -22,6 +24,11 @@ import xml.etree.ElementTree as ET
 NS = 'http://www.w3.org/2000/svg'
 T = '{%s}' % NS
 ET.register_namespace('', NS)
+
+STREAK_TOTAL_RE = re.compile(
+    r'(<!--\s*Total Contributions big number\s*-->.*?<text\b[^>]*>)(.*?)(</text>)',
+    re.DOTALL,
+)
 
 
 def strip_radar(root):
@@ -83,6 +90,32 @@ def cumulative_contributions(token, username):
                for year in range(created_year, now_year + 1))
 
 
+def extract_streak_total(path):
+    try:
+        raw = open(path, encoding='utf-8').read()
+    except OSError:
+        return None
+    match = STREAK_TOTAL_RE.search(raw)
+    if not match:
+        return None
+    digits = re.sub(r'[^0-9]', '', match.group(2))
+    return int(digits) if digits else None
+
+
+def patch_streak_count(path, cumulative):
+    raw = open(path, encoding='utf-8').read()
+    formatted = '{:,}'.format(cumulative)
+    updated, count = STREAK_TOTAL_RE.subn(
+        lambda match: match.group(1) + formatted + match.group(3),
+        raw,
+        count=1,
+    )
+    if count and updated != raw:
+        with open(path, 'w', encoding='utf-8', newline='') as handle:
+            handle.write(updated)
+    return bool(count)
+
+
 def main():
     token = os.environ.get('GITHUB_TOKEN', '')
     username = os.environ.get('USERNAME', '')
@@ -90,11 +123,18 @@ def main():
     if token and username:
         try:
             cumulative = cumulative_contributions(token, username)
-            print('cumulative contributions: %d' % cumulative)
+            print('canonical cumulative contributions: %d' % cumulative)
         except Exception as exc:
-            print('count patch skipped (graphql failed: %s)' % exc)
+            print('graphql canonical count failed: %s' % exc)
     else:
-        print('count patch skipped (GITHUB_TOKEN/USERNAME not set)')
+        print('GITHUB_TOKEN/USERNAME not set')
+
+    if cumulative is None:
+        for fallback in ('profile/streak-light.svg', 'profile/streak-dark.svg'):
+            cumulative = extract_streak_total(fallback)
+            if cumulative is not None:
+                print('using streak card fallback count: %d' % cumulative)
+                break
 
     for svg in sorted(glob.glob('profile-3d-contrib/*.svg')):
         try:
@@ -105,6 +145,13 @@ def main():
             if removed or patched:
                 tree.write(svg, encoding='utf-8', xml_declaration=True)
             print('%s: radar removed=%d, count patched=%s' % (svg, removed, patched))
+        except Exception as exc:
+            print('%s: skipped (%s)' % (svg, exc))
+
+    for svg in sorted(glob.glob('profile/streak*.svg')):
+        try:
+            patched = patch_streak_count(svg, cumulative) if cumulative is not None else False
+            print('%s: streak count patched=%s' % (svg, patched))
         except Exception as exc:
             print('%s: skipped (%s)' % (svg, exc))
 
